@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "id": "fastqc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "FastQC",
-  "description": "Quality reports for one or more FASTQ files. Requires Java and FastQC on PATH.",
+  "description": "Quality reports for one or more sequence files, covering the full FastQC 0.13.0 command line. Requires Java 8 or later and FastQC on PATH; the FastQC 0.13.0 launcher itself is a Python 3 script.",
   "executable": "fastqc",
   "homepage": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/",
   "version_arguments": [
@@ -12,34 +12,264 @@
   "inputs": {
     "reads": {
       "type": "file",
-      "description": "FASTQ input files, plain or compressed.",
+      "description": "Input sequence files (FASTQ/BAM/SAM, plain, gz or bz2; individual fast5 files when fast5 is enabled). One report is produced per file.",
       "required": true,
       "multiple": true
+    },
+    "fast5_dirs": {
+      "type": "folder",
+      "description": "Directories scanned for .fast5 files in fast5 mode, one level deep plus common nanopore subfolders. Requires fast5 to be enabled.",
+      "required": false,
+      "multiple": true
+    },
+    "contaminants": {
+      "type": "file",
+      "description": "Contaminant list used to screen overrepresented sequences: name[tab]sequence per line, # comments ignored. Passed to --contaminants.",
+      "required": false
+    },
+    "adapters": {
+      "type": "file",
+      "description": "Adapter list explicitly searched against the library: name[tab]sequence per line, # comments ignored. Passed to --adapters.",
+      "required": false
+    },
+    "limits": {
+      "type": "file",
+      "description": "Custom warn/error limits in the format of the default limits.txt file; can also remove modules from the report. Passed to --limits.",
+      "required": false
     }
   },
   "parameters": {
     "threads": {
       "type": "integer",
-      "description": "Number of worker threads.",
+      "description": "Total CPU threads; FastQC uses at most 4 per input file.",
       "required": false,
       "min": 1,
       "max": 64,
-      "default": 1
+      "default": 4
+    },
+    "memory": {
+      "type": "integer",
+      "description": "Base memory in megabytes used to process each file.",
+      "required": false,
+      "min": 100,
+      "max": 25600,
+      "default": 512
+    },
+    "format": {
+      "type": "text",
+      "description": "Force the input format instead of detecting it: bam, sam, bam_mapped, sam_mapped or fastq. Passed to --format.",
+      "required": false
+    },
+    "min_length": {
+      "type": "integer",
+      "description": "Discard reads shorter than this many bases before analysis.",
+      "required": false,
+      "min": 1
+    },
+    "max_length": {
+      "type": "integer",
+      "description": "Discard reads longer than this many bases before analysis.",
+      "required": false,
+      "min": 1
+    },
+    "dup_length": {
+      "type": "integer",
+      "description": "Truncate sequences to this length when detecting duplicates for the duplication and overrepresented-sequence reports.",
+      "required": false,
+      "min": 1
+    },
+    "tmpdir": {
+      "type": "folder",
+      "description": "Directory for temporary files written when generating report images; defaults to the system temp directory. Passed to --dir.",
+      "required": false
+    },
+    "java": {
+      "type": "text",
+      "description": "Full path to the java binary used to launch FastQC. Passed to --java.",
+      "required": false
+    },
+    "extract": {
+      "type": "boolean",
+      "description": "Uncompress the zip report into the output directory after creating it.",
+      "required": false,
+      "default": false
+    },
+    "delete": {
+      "type": "boolean",
+      "description": "Together with extract, remove the zip report after extracting it.",
+      "required": false,
+      "default": false
+    },
+    "png": {
+      "type": "boolean",
+      "description": "Draw report graphs as PNG instead of the default SVG.",
+      "required": false,
+      "default": false
+    },
+    "phred64": {
+      "type": "boolean",
+      "description": "Treat quality scores as legacy Phred64 instead of the default Phred32.",
+      "required": false,
+      "default": false
+    },
+    "nogroup": {
+      "type": "boolean",
+      "description": "Report every base instead of grouping bases for reads over 50 bp; unsafe for very long reads.",
+      "required": false,
+      "default": false
+    },
+    "quiet": {
+      "type": "boolean",
+      "description": "Suppress progress messages on stdout.",
+      "required": false,
+      "default": false
+    },
+    "fast5": {
+      "type": "boolean",
+      "description": "Oxford Nanopore fast5 input mode; reads are grouped across files into single reports. FastQC's launcher requires a value for --fast5 and ignores it, so a fixed 'true' is passed.",
+      "required": false,
+      "default": false
+    },
+    "debug": {
+      "type": "boolean",
+      "description": "Print debug information from the FastQC launcher.",
+      "required": false,
+      "default": false
     }
   },
   "outputs": {
     "outdir": {
       "type": "folder",
-      "description": "Directory for HTML/ZIP reports.",
+      "description": "Directory receiving one HTML report and one ZIP metrics archive per input file (plus unzipped reports when extract is set).",
       "required": true
     }
   },
   "arguments": [
     "--threads",
     "{threads}",
+    "--memory",
+    "{memory}",
+    {
+      "when": "format",
+      "args": [
+        "--format",
+        "{format}"
+      ]
+    },
+    {
+      "when": "min_length",
+      "args": [
+        "--min_length",
+        "{min_length}"
+      ]
+    },
+    {
+      "when": "max_length",
+      "args": [
+        "--max_length",
+        "{max_length}"
+      ]
+    },
+    {
+      "when": "dup_length",
+      "args": [
+        "--dup_length",
+        "{dup_length}"
+      ]
+    },
+    {
+      "when": "contaminants",
+      "args": [
+        "--contaminants",
+        "{contaminants}"
+      ]
+    },
+    {
+      "when": "adapters",
+      "args": [
+        "--adapters",
+        "{adapters}"
+      ]
+    },
+    {
+      "when": "limits",
+      "args": [
+        "--limits",
+        "{limits}"
+      ]
+    },
+    {
+      "when": "tmpdir",
+      "args": [
+        "--dir",
+        "{tmpdir}"
+      ]
+    },
+    {
+      "when": "java",
+      "args": [
+        "--java",
+        "{java}"
+      ]
+    },
+    {
+      "when": "fast5",
+      "args": [
+        "--fast5",
+        "true"
+      ]
+    },
+    {
+      "when": "extract",
+      "args": [
+        "--extract"
+      ]
+    },
+    {
+      "when": "delete",
+      "args": [
+        "--delete"
+      ]
+    },
+    {
+      "when": "png",
+      "args": [
+        "--png"
+      ]
+    },
+    {
+      "when": "phred64",
+      "args": [
+        "--phred64"
+      ]
+    },
+    {
+      "when": "nogroup",
+      "args": [
+        "--nogroup"
+      ]
+    },
+    {
+      "when": "quiet",
+      "args": [
+        "--quiet"
+      ]
+    },
+    {
+      "when": "debug",
+      "args": [
+        "--debug"
+      ]
+    },
     "--outdir",
     "{outdir}",
-    "{reads}"
+    "{reads}",
+    {
+      "when": "fast5_dirs",
+      "args": [
+        "{fast5_dirs}"
+      ]
+    }
   ],
   "tested_software_version": "0.13.0"
 }

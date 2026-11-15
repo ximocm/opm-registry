@@ -33,7 +33,7 @@
       {
         "id": "raw_fastqc",
         "name": "Raw Fastqc",
-        "description": "Registry tool: fastqc@0.1.0.",
+        "description": "Registry tool: fastqc@0.2.0.",
         "command": "mkdir -p {qc_dir} && fastqc --threads {threads} --outdir {qc_dir} {reads}",
         "environment": "",
         "working_directory": ".",
@@ -261,7 +261,7 @@
       {
         "id": "final_fastqc",
         "name": "Final Fastqc",
-        "description": "Registry tool: fastqc@0.1.0.",
+        "description": "Registry tool: fastqc@0.2.0.",
         "command": "mkdir -p {qc_dir} && fastqc --threads {threads} --outdir {qc_dir} {reads}",
         "environment": "",
         "working_directory": ".",

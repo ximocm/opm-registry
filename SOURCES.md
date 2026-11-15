@@ -3,6 +3,8 @@
 ## Tools
 
 - [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
+- [FastQC release notes](https://github.com/s-andrews/FastQC/releases); the
+  FastQC descriptor targets version 0.13.0.
 - [Cutadapt user guide](https://cutadapt.readthedocs.io/en/stable/guide.html)
 - [Running MultiQC](https://docs.seqera.io/multiqc/getting_started/running_multiqc/)
 - [Open Pipeline Manager manual](https://github.com/ximocm/OpenPipelineManager/blob/main/MANUAL.md)

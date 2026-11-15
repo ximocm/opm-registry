@@ -37,6 +37,32 @@ class Tools(unittest.TestCase):
             with self.subTest(overrides=overrides), self.assertRaises(ValueError):
                 run_tool.resolve(tool, defaults | overrides, check_files=False)
 
+    def test_fastqc_boolean_flags_render_only_when_enabled(self):
+        tool = run_tool.load_tool('fastqc')
+        base = dict(reads=['a.fastq'], outdir='reports')
+        argv = run_tool.arguments(tool, run_tool.resolve(tool, base | dict(max_length=200), check_files=False))
+        self.assertEqual(argv[:3], ['fastqc', '--threads', '4'])
+        self.assertEqual(argv[-3:], ['--outdir', 'reports', 'a.fastq'])
+        self.assertEqual(argv[argv.index('--max_length') + 1], '200')
+        for flag in ('--extract', '--delete', '--png', '--quiet', '--phred64', '--nogroup', '--fast5', '--debug', '--format', '--min_length', '--dup_length', '--contaminants', '--adapters', '--limits', '--dir', '--java'):
+            self.assertNotIn(flag, argv)
+        argv = run_tool.arguments(tool, run_tool.resolve(tool, base | dict(extract=True, delete=True, png=True, phred64=True, nogroup=True, quiet=True, fast5=True, debug=True, threads=8, memory=1024, format='bam', min_length=20, max_length=200, dup_length=50, contaminants='cont.txt', adapters='ad.txt', limits='lim.txt', tmpdir='tmp', java='/opt/java/bin/java', fast5_dirs=['nanopore']), check_files=False))
+        for flag in ('--extract', '--delete', '--png', '--quiet', '--phred64', '--nogroup', '--debug'):
+            self.assertIn(flag, argv)
+        for flag, value in {'--threads': '8', '--memory': '1024', '--format': 'bam', '--min_length': '20', '--max_length': '200', '--dup_length': '50', '--contaminants': 'cont.txt', '--adapters': 'ad.txt', '--limits': 'lim.txt', '--dir': 'tmp', '--java': '/opt/java/bin/java', '--fast5': 'true'}.items():
+            self.assertEqual(argv[argv.index(flag) + 1], value)
+        self.assertEqual(argv[-1], 'nanopore')
+
+    def test_fastqc_boolean_assignments_are_strict(self):
+        tool = run_tool.load_tool('fastqc')
+        self.assertIs(run_tool.parse_assignments(['extract=true'], tool)['extract'], True)
+        self.assertIs(run_tool.parse_assignments(['extract=false'], tool)['extract'], False)
+        for bad in ('extract=1', 'extract=yes', 'extract='):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                run_tool.parse_assignments([bad], tool)
+        with self.assertRaises(ValueError):
+            run_tool.resolve(tool, dict(reads='a.fastq', outdir='reports', extract='true'), check_files=False)
+
     def test_dry_run_has_no_output_side_effects(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

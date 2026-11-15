@@ -10,12 +10,14 @@ to load it or run `scripts/run_tool.py`.
 - `tested_software_version`: the external program version checked locally,
   distinct from the descriptor version.
 - `inputs`, `parameters`, `outputs`: keyed fields with `type` (`file`, `folder`,
-  `text`, `integer`), `description`, `required`, optional `default`, numeric
-  `min`/`max`, and optional `multiple` for lists of file/folder values.
+  `text`, `integer`, `boolean`), `description`, `required`, optional `default`,
+  numeric `min`/`max`, and optional `multiple` for lists of file/folder values.
+  Boolean fields accept `true` or `false` on the standalone CLI.
 - `arguments`: an argument vector. A complete `{field}` token expands to one
   value, or several argv entries for a list. Values are never interpolated into
   shell source. A group `{"when": "field", "args": [...]}` is included when the
-  optional field has a value. No embedded expressions are evaluated.
+  field has a value; booleans count only when true. No embedded expressions are
+  evaluated.
 - `stdout`: optional output field receiving the program's standard output.
 
 Input files/directories are checked before running. Output directories are

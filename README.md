@@ -11,7 +11,7 @@ compatible con OPM 0.3.0, formato nativo 1.
 
 | Herramienta | Definición | Función |
 | --- | --- | --- |
-| FastQC | [fastqc.json](tools/fastqc.json) | Informes de calidad de uno o varios FASTQ. |
+| FastQC | [fastqc.json](tools/fastqc.json) | Informes de calidad de uno o varios FASTQ, BAM o SAM (opciones completas de FastQC 0.13.0). |
 | Cutadapt single-end | [cutadapt-single.json](tools/cutadapt-single.json) | Adaptadores, calidad y longitud. |
 | Cutadapt paired-end | [cutadapt-paired.json](tools/cutadapt-paired.json) | Recortes de R1/R2 conservando las parejas. |
 | MultiQC | [multiqc.json](tools/multiqc.json) | Comparación de los informes FastQC. |
@@ -29,8 +29,9 @@ las [notas de procesamiento y documentación de las herramientas](SOURCES.md).
 
 El registro contiene las definiciones y utilidades propias. FastQC, Cutadapt y
 MultiQC se instalan desde sus distribuidores. Versiones comprobadas localmente:
-FastQC 0.13.0, Cutadapt 5.2 y MultiQC 1.35; FastQC requiere Java. El ejecutor
-independiente utiliza Python 3.10 o posterior y su biblioteca estándar.
+FastQC 0.13.0, Cutadapt 5.2 y MultiQC 1.35; FastQC requiere Java 8 o posterior
+y Python 3 para su lanzador. El ejecutor independiente utiliza Python 3.10 o
+posterior y su biblioteca estándar.
 
 Por ejemplo, con Conda:
 
@@ -62,6 +63,7 @@ python3 scripts/run_tool.py cutadapt-paired \
 Añade `--dry-run` para validar entradas y mostrar el comando sin crear salidas.
 Para varios archivos, utiliza un array JSON, por ejemplo
 `--set 'reads=["work/Input/metagen_R1.fastq","work/Input/metagen_R2.fastq"]'`.
+Las opciones booleanas admiten `--set extract=true` o `--set extract=false`.
 Las rutas se resuelven desde el directorio donde ejecutas el comando. La
 ejecución utiliza argumentos separados, sin evaluar un shell.
 

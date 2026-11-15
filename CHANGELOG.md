@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- FastQC descriptor (now 0.2.0) covers the complete FastQC 0.13.0 command
+  line: forced formats, read-length filters, duplicate length, memory,
+  contaminant/adapter/limits files, temp directory, java override, fast5 mode
+  and every report flag.
+- Boolean fields for on/off options in tool descriptors and the standalone
+  runner (`--set extract=true` / `false`).
 - Presented the registry as a general tool and pipeline catalog, with links to
   the OPM application documentation and neutral processing notes.
 

@@ -58,6 +58,9 @@ def resolve(tool, supplied, check_files=True):
                     raise ValueError(f"{key} must be >= {spec['min']}")
                 if "max" in spec and item > spec["max"]:
                     raise ValueError(f"{key} must be <= {spec['max']}")
+            elif kind == "boolean":
+                if not isinstance(item, bool):
+                    raise ValueError(f"{key} must be a boolean")
             elif not isinstance(item, str) or not item or "\x00" in item:
                 raise ValueError(f"{key} must be a nonempty string")
             if key in tool["inputs"] and check_files:
@@ -83,7 +86,7 @@ def resolve(tool, supplied, check_files=True):
         if path in output_paths:
             raise ValueError(f"{key} duplicates another output")
         output_paths.append(path)
-    if values.get("max_length") is not None and values["max_length"] < values.get("min_length", 0):
+    if values.get("max_length") is not None and values["max_length"] < (values.get("min_length") or 0):
         raise ValueError("max_length must be >= min_length")
     return values
 
@@ -93,7 +96,8 @@ def arguments(tool, values):
         result = []
         for token in tokens:
             if isinstance(token, dict):
-                if values[token["when"]] is not None:
+                condition = values[token["when"]]
+                if condition is not None and condition is not False:
                     result.extend(expand(token["args"]))
             elif token.startswith("{") and token.endswith("}"):
                 value = values[token[1:-1]]
@@ -119,6 +123,10 @@ def parse_assignments(assignments, tool):
                 value = int(text)
             except ValueError as error:
                 raise ValueError(f"{key} must be an integer") from error
+        elif spec["type"] == "boolean":
+            if text not in ("true", "false"):
+                raise ValueError(f"{key} must be true or false")
+            value = text == "true"
         elif spec.get("multiple") and text.startswith("["):
             value = json.loads(text)
             if not isinstance(value, list):
